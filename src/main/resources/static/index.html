@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QazTel 5G — Официальный сайт оператора связи</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #eef4fc;
+            --surface: rgba(255, 255, 255, 0.72);
+            --surface-strong: rgba(255, 255, 255, 0.88);
+            --surface-2: rgba(241, 245, 249, 0.65);
+            --text: #0f172a;
+            --muted: #475569;
+            --primary: #2563eb;
+            --primary-2: #4f46e5;
+            --accent: #06b6d4;
+            --border: rgba(148, 163, 184, 0.28);
+            --glass-border: rgba(255, 255, 255, 0.78);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
+            --orb-1: rgba(37, 99, 235, 0.28);
+            --orb-2: rgba(6, 182, 212, 0.30);
+            --orb-3: rgba(99, 102, 241, 0.24);
+        }
+
+        [data-theme="neon"] {
+            --bg: #050814;
+            --surface: rgba(15, 23, 42, 0.64);
+            --surface-strong: rgba(15, 23, 42, 0.86);
+            --surface-2: rgba(30, 41, 59, 0.55);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-2: #6366f1;
+            --accent: #22d3ee;
+            --border: rgba(56, 189, 248, 0.18);
+            --glass-border: rgba(56, 189, 248, 0.26);
+            --shadow: 0 14px 40px rgba(0, 0, 0, 0.45), 0 0 24px rgba(34, 211, 238, 0.08);
+            --orb-1: rgba(37, 99, 235, 0.36);
+            --orb-2: rgba(34, 211, 238, 0.32);
+            --orb-3: rgba(124, 58, 237, 0.30);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            transition: background 0.45s ease, color 0.45s ease;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        .hidden { display: none !important; }
+
+        /* ===== THEME 4: AURORA MESH + INTERACTIVE 5G NETWORK BACKGROUND ===== */
+        .bg-aurora {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .aurora-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(88px);
+            animation: floatOrb 18s ease-in-out infinite alternate;
+            will-change: transform;
+        }
+        .orb-1 {
+            width: 520px; height: 520px;
+            background: var(--orb-1);
+            top: -120px; left: -100px;
+            animation-duration: 20s;
+        }
+        .orb-2 {
+            width: 480px; height: 480px;
+            background: var(--orb-2);
+            bottom: -140px; right: -80px;
+            animation-duration: 24s;
+            animation-delay: -5s;
+        }
+        .orb-3 {
+            width: 420px; height: 420px;
+            background: var(--orb-3);
+            top: 38%; left: 45%;
+            animation-duration: 22s;
+            animation-delay: -10s;
+        }
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(60px, -45px) scale(1.12); }
+            100% { transform: translate(-45px, 55px) scale(0.95); }
+        }
+
+        #networkCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Topbar (Glassmorphism) */
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+        }
+        .topbar-left { display: flex; align-items: center; gap: 16px; }
+        .topbar-right { display: flex; align-items: center; gap: 12px; }
+        .brand {
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: -0.6px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+        .support-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: var(--success);
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+        .support-pill:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28); }
+
+        /* Animated Language & Theme Switchers */
+        .switcher-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--surface-2);
+            padding: 4px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+        .lang-btn {
+            padding: 6px 11px;
+            border-radius: 999px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .lang-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            transform: scale(1.08);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        }
+        .theme-toggle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid var(--glass-border);
+            background: var(--surface);
+            color: var(--text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
+        }
+        .theme-toggle:hover {
+            transform: rotate(180deg) scale(1.1);
+            box-shadow: 0 0 18px rgba(34, 211, 238, 0.5);
+        }
+
+        /* Unique Animated Buttons */
+        .btn {
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border-radius: 14px;
+            border: none;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            color: #fff;
+        }
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -120%;
+            width: 60%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.32), transparent);
+            transform: skewX(-25deg);
+            transition: left 0.55s ease;
+        }
+        .btn:hover::after { left: 140%; }
+        .btn:active { transform: scale(0.96); }
+
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(37, 99, 235, 0.44); }
+
+        .btn-cyber { background: linear-gradient(135deg, #06b6d4, #2563eb); box-shadow: 0 8px 20px rgba(6, 182, 212, 0.3); }
+        .btn-cyber:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 12px 28px rgba(6, 182, 212, 0.48); }
+
+        .btn-success { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3); }
+        .btn-success:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(16, 185, 129, 0.45); }
+
+        .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 8px 20px rgba(239, 68, 68, 0.28); }
+        .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(239, 68, 68, 0.44); }
+
+        .btn-outline { background: var(--surface-2); color: var(--text); border: 1.5px solid var(--border); box-shadow: none; backdrop-filter: blur(8px); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-2px); }
+
+        .btn-full { width: 100%; }
+        .btn-sm { padding: 8px 14px; font-size: 12px; border-radius: 10px; }
+
+        /* Container & Grids */
+        .container { max-width: 1280px; margin: 28px auto; padding: 0 20px; position: relative; z-index: 1; }
+        .grid { display: grid; gap: 20px; }
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+        .grid-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+        /* Glassmorphism Cards & KPI */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .card:hover { border-color: rgba(34, 211, 238, 0.45); transform: translateY(-2px); }
+        .card h3 { font-size: 17px; margin-bottom: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+
+        .kpi-card {
+            position: relative;
+            overflow: hidden;
+            background: var(--surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            padding: 22px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            transition: transform 0.28s ease, box-shadow 0.28s ease;
+        }
+        .kpi-card:hover { transform: translateY(-4px); border-color: rgba(34, 211, 238, 0.5); }
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+        }
+        .kpi-blue::before { background: linear-gradient(90deg, #2563eb, #06b6d4); }
+        .kpi-green::before { background: linear-gradient(90deg, #10b981, #34d399); }
+        .kpi-purple::before { background: linear-gradient(90deg, #6366f1, #a855f7); }
+        .kpi-amber::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .kpi-icon {
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            margin-bottom: 12px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+        }
+
+        .stat-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+        .stat-value { font-size: 28px; font-weight: 900; letter-spacing: -0.5px; }
+
+        /* Admin Banner */
+        .admin-banner {
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.9), rgba(37, 99, 235, 0.88) 55%, rgba(6, 182, 212, 0.88));
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #fff;
+            border-radius: 24px;
+            padding: 26px 32px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            box-shadow: 0 14px 35px rgba(37, 99, 235, 0.3);
+        }
+        .admin-banner h2 { font-size: 24px; font-weight: 900; margin-bottom: 4px; }
+        .admin-banner p { opacity: 0.9; font-size: 14px; }
+
+        /* Hero */
+        .hero {
+            background: var(--surface);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 28px;
+            padding: 48px 36px;
+            margin-bottom: 32px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            box-shadow: var(--shadow);
+        }
+        .hero h1 { font-size: 40px; font-weight: 900; line-height: 1.12; margin-bottom: 14px; max-width: 600px; }
+        .hero p { color: var(--muted); font-size: 16px; max-width: 540px; margin-bottom: 24px; line-height: 1.5; }
+
+        /* Tabs */
+        .tabs { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+        .tab-btn {
+            padding: 11px 18px;
+            border-radius: 14px;
+            border: 1px solid var(--glass-border);
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            color: var(--muted);
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .tab-btn:hover { transform: translateY(-2px); color: var(--text); }
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+        }
+
+        /* Inputs */
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            transition: border 0.2s, box-shadow 0.2s;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18); }
+        input[type="range"] { padding: 0; accent-color: var(--primary); cursor: pointer; background: transparent; border: none; }
+
+        /* Progress & Tables */
+        .progress-bar { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 999px; transition: width 0.5s ease; }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 13px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { color: var(--muted); font-weight: 700; font-size: 12px; text-transform: uppercase; white-space: nowrap; }
+        tbody tr { transition: background 0.15s; }
+        tbody tr:hover { background: var(--surface-2); }
+
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+        .badge-green { background: rgba(16, 185, 129, 0.16); color: var(--success); }
+        .badge-red { background: rgba(239, 68, 68, 0.16); color: var(--danger); }
+        .badge-blue { background: rgba(37, 99, 235, 0.16); color: var(--primary); }
+        .badge-yellow { background: rgba(245, 158, 11, 0.16); color: var(--warning); }
+        .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+        .filter-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+        .filter-pill {
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+        .filter-pill:hover { border-color: var(--primary); color: var(--text); transform: translateY(-1px); }
+        .filter-pill.active {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+        }
+        .count-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(37, 99, 235, 0.14);
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .chart-box { position: relative; height: 270px; width: 100%; }
+
+        /* Modals */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 20, 0.65);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+        .modal-card {
+            background: var(--surface-strong);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(22px);
+            border-radius: 24px;
+            padding: 30px;
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow);
+            animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .modal-lg { max-width: 780px; }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.92) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--text);
+            color: var(--bg);
+            padding: 14px 22px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            max-width: 420px;
+            box-shadow: var(--shadow);
+            z-index: 200;
+            opacity: 0;
+            transform: translateY(14px);
+            transition: all 0.3s ease;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+<!-- THEME 4 BACKGROUND LAYERS -->
+<div class="bg-aurora">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+</div>
+<canvas id="networkCanvas"></canvas>
+
+<div id="toast" class="toast"></div>
+
+<!-- TOP NAVIGATION BAR -->
+<div class="topbar">
+    <div class="topbar-left">
+        <div class="brand" onclick="showStorefront()">QazTel 5G</div>
+        <a href="tel:+77074973511" class="support-pill">📞 +7 707 497 3511</a>
+    </div>
+    <div class="topbar-right">
+        <div class="switcher-group">
+            <button class="lang-btn active" onclick="setLang('ru', this)">RU</button>
+            <button class="lang-btn" onclick="setLang('kz', this)">KZ</button>
+            <button class="lang-btn" onclick="setLang('en', this)">EN</button>
+        </div>
+        <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Theme">🌙</button>
+        <button id="topLoginBtn" class="btn btn-primary btn-sm" onclick="openAuthModal('login')" data-i18n="cabinetBtn">Личный кабинет</button>
+        <button id="topUserBtn" class="btn btn-cyber btn-sm hidden" onclick="openProfileModal()"></button>
+    </div>
+</div>
+
+<!-- PUBLIC STOREFRONT -->
+<div id="storefrontView" class="container">
+    <div class="hero">
+        <div>
+            <h1 data-i18n="heroTitle">Связь 5G нового поколения в Казахстане</h1>
+            <p data-i18n="heroDesc">Мгновенная смена тарифа, конструктор ГБ и минут, заказ eSIM за 2 минуты и честная поддержка 24/7.</p>
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="openAuthModal('register')" data-i18n="connectBtn">Подключиться / eSIM</button>
+                <button class="btn btn-outline" onclick="document.getElementById('constructorSec').scrollIntoView({behavior:'smooth'})" data-i18n="buildTariffBtn">Собрать тариф</button>
+            </div>
+        </div>
+        <div class="card" style="min-width:270px; text-align:center;">
+            <div class="stat-label" data-i18n="hotlineLabel">Круглосуточная поддержка</div>
+            <div class="stat-value" style="font-size:22px; color:var(--primary); margin-bottom:10px;">+7 707 497 3511</div>
+            <a href="tel:+77074973511" class="btn btn-success btn-full btn-sm" style="text-decoration:none;" data-i18n="callSupportBtn">Позвонить оператору</a>
+        </div>
+    </div>
+
+    <h2 style="margin-bottom:16px;" data-i18n="tariffsTitle">Тарифы QazTel 5G</h2>
+    <div id="publicTariffs" class="grid grid-4" style="margin-bottom:36px;"></div>
+
+    <div id="constructorSec" class="grid grid-2" style="margin-bottom:36px;">
+        <div class="card">
+            <h3 data-i18n="constructorTitle">Конструктор тарифа</h3>
+            <div style="margin-bottom:16px;">
+                <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:6px;">
+                    <span data-i18n="internet5g">Интернет 5G</span><span id="cGbVal">50 ГБ</span>
+                </div>
+                <input type="range" id="cGb" min="10" max="200" step="10" value="50" oninput="calcCustomTariff()">
+            </div>
+            <div style="margin-bottom:16px;">
+                <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:6px;">
+                    <span data-i18n="callsKz">Звонки по РК</span><span id="cMinVal">500 мин</span>
+                </div>
+                <input type="range" id="cMin" min="100" max="2000" step="100" value="500" oninput="calcCustomTariff()">
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-top:20px;">
+                <div>
+                    <div class="stat-label" data-i18n="totalMonth">Итого в месяц</div>
+                    <div class="stat-value" id="cPrice">6 490 ₸</div>
+                </div>
+                <button class="btn btn-cyber" onclick="openAuthModal('register')" data-i18n="orderBtn">Оформить</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 data-i18n="numbersTitle">Подбор красивого номера</h3>
+            <input type="text" id="numFilter" placeholder="777 / 01" oninput="renderBeautifulNumbers()">
+            <div id="beautifulNumbersList" class="grid grid-2" style="gap:10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));"></div>
+        </div>
+    </div>
+
+    <h2 style="margin-bottom:16px;" data-i18n="branchesTitle">Филиалы и офисы обслуживания</h2>
+    <div id="publicBranches" class="grid grid-3" style="margin-bottom:40px;"></div>
+</div>
+
+<!-- USER CABINET -->
+<div id="userCabinet" class="container hidden">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchUserTab('overview', this)" data-i18n="tabOverview">Мой номер</button>
+        <button class="tab-btn" onclick="switchUserTab('tariffs', this)" data-i18n="tabTariffs">Тарифы и пакеты</button>
+        <button class="tab-btn" onclick="switchUserTab('billing', this)" data-i18n="tabBilling">Счета и история</button>
+        <button class="tab-btn" onclick="switchUserTab('support', this)" data-i18n="tabSupport">Поддержка</button>
+    </div>
+
+    <div id="utab-overview">
+        <div class="grid grid-4" style="margin-bottom:20px;">
+            <div class="kpi-card kpi-green">
+                <div class="stat-label" data-i18n="balanceLabel">Баланс</div>
+                <div class="stat-value" id="uBalance">0 ₸</div>
+                <div style="margin-top:12px;">
+                    <button class="btn btn-success btn-sm" onclick="openTopupModal()" data-i18n="topupBtn">+ Пополнить</button>
+                </div>
+            </div>
+            <div class="kpi-card kpi-blue">
+                <div class="stat-label" data-i18n="internet5g">Интернет 5G</div>
+                <div class="stat-value" id="uGb">0 ГБ</div>
+                <div class="progress-bar"><div id="uGbBar" class="progress-fill" style="width:0%"></div></div>
+            </div>
+            <div class="kpi-card kpi-purple">
+                <div class="stat-label" data-i18n="callsSmsLabel">Звонки / SMS</div>
+                <div class="stat-value" id="uMin">0 мин</div>
+                <div class="stat-label" id="uSmsLeft" style="margin-top:4px;">SMS: 0</div>
+                <div class="progress-bar"><div id="uMinBar" class="progress-fill" style="width:0%"></div></div>
+            </div>
+            <div class="kpi-card kpi-amber">
+                <div class="stat-label" data-i18n="currentTariffLabel">Текущий тариф</div>
+                <div class="stat-value" id="uTariffName" style="font-size:20px;">—</div>
+                <div class="stat-label" id="uTariffFee" style="margin-top:6px;">0 ₸ / мес</div>
+            </div>
+        </div>
+
+        <div class="grid grid-2">
+            <div class="card">
+                <h3 data-i18n="simUsageTitle">Симулятор расхода (ГБ, Звонки, SMS)</h3>
+                <div style="display:flex; gap:10px; margin-bottom:10px;">
+                    <input type="number" id="simGb" step="0.5" value="2.5" style="margin:0;">
+                    <button class="btn btn-primary btn-sm" onclick="useInternet()" data-i18n="spendGbBtn">Списать ГБ</button>
+                </div>
+                <div style="display:flex; gap:10px; margin-bottom:10px;">
+                    <input type="text" id="simReceiver" value="+7 707 497 3511" style="margin:0;">
+                    <input type="number" id="simMin" value="10" style="margin:0; width:90px;">
+                    <button class="btn btn-cyber btn-sm" onclick="makeCall()" data-i18n="callBtn">Позвонить</button>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <input type="text" id="simSmsNum" value="+7 707 497 3511" style="margin:0;">
+                    <button class="btn btn-outline btn-sm" onclick="sendSms()" data-i18n="smsBtn">Отправить SMS</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 data-i18n="simManageTitle">Управление SIM / eSIM</h3>
+                <p style="margin-bottom:8px;"><b data-i18n="phoneLabel">Номер:</b> <span id="uPhone">—</span></p>
+                <p style="margin-bottom:8px;"><b>ICCID:</b> <span id="uIccid">—</span></p>
+                <p style="margin-bottom:14px;"><b data-i18n="simStatusLabel">Статус SIM:</b> <span id="uSimStatus" class="badge badge-green">ACTIVE</span></p>
+                <button id="toggleSimBtn" class="btn btn-danger btn-sm" onclick="toggleSim()">Заблокировать SIM</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="utab-tariffs" class="hidden">
+        <h3 style="margin-bottom:14px;" data-i18n="tariffsTitle">Тарифы QazTel 5G</h3>
+        <div id="tariffsList" class="grid grid-4" style="margin-bottom:28px;"></div>
+        <h3 style="margin-bottom:14px;" data-i18n="packagesTitle">Дополнительные пакеты</h3>
+        <div id="packagesList" class="grid grid-3"></div>
+    </div>
+
+    <div id="utab-billing" class="hidden">
+        <div class="grid grid-2" style="margin-bottom:20px;">
+            <div class="card">
+                <h3 data-i18n="invoicesTitle">Счета (Invoices)</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Период</th><th>Сумма</th><th>Статус</th><th></th></tr></thead>
+                        <tbody id="uInvoicesBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card">
+                <h3 data-i18n="tariffHistoryTitle">История смены тарифов</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Дата</th><th>Старый</th><th>Новый</th></tr></thead>
+                        <tbody id="uTariffHistoryBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <h3 data-i18n="recentCallsTitle">Последние звонки</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Номер</th><th>Длительность</th><th>Время</th></tr></thead>
+                    <tbody id="uCallsBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="utab-support" class="hidden">
+        <div class="grid grid-2">
+            <div class="card">
+                <h3 data-i18n="newTicketTitle">Новое обращение в поддержку</h3>
+                <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">
+                    <span data-i18n="hotlineLabel">Круглосуточная поддержка</span>:
+                    <a href="tel:+77074973511" style="color:var(--primary); font-weight:700;">+7 707 497 3511</a>
+                </p>
+                <input type="text" id="compSubject" placeholder="Тема обращения">
+                <textarea id="compDesc" rows="4" placeholder="Опишите ваш вопрос..."></textarea>
+                <button class="btn btn-primary btn-full" onclick="sendComplaint()" data-i18n="sendTicketBtn">Отправить обращение</button>
+            </div>
+            <div class="card">
+                <h3 data-i18n="myTicketsTitle">Мои обращения</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Тема</th><th>Статус</th></tr></thead>
+                        <tbody id="uComplaintsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ADMIN / DIRECTOR PANEL -->
+<div id="adminPanel" class="container hidden">
+    <div class="admin-banner">
+        <div>
+            <h2 data-i18n="adminBannerTitle">Центр управления QazTel 5G</h2>
+            <p data-i18n="adminBannerSub">Мониторинг выручки, VIP-клиентов, покрытия 5G по городам РК и биллинга в реальном времени</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-success btn-sm" onclick="runBilling()" data-i18n="quickBillingBtn">⚡ Запустить биллинг</button>
+            <button class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.4); background:rgba(255,255,255,0.12);" onclick="loadAdminData()" data-i18n="refreshBtn">🔄 Обновить</button>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchAdminTab('analytics', this)" data-i18n="atabAnalytics">📊 BI-Аналитика</button>
+        <button class="tab-btn" onclick="switchAdminTab('subscribers', this)" data-i18n="atabClients">👥 Клиенты</button>
+        <button class="tab-btn" onclick="switchAdminTab('complaints', this)" data-i18n="atabComplaints">💬 Жалобы клиентов</button>
+        <button class="tab-btn" onclick="switchAdminTab('operations', this)" data-i18n="atabOps">📱 SIM и Биллинг</button>
+        <button class="tab-btn" onclick="switchAdminTab('company', this)" data-i18n="atabCompany">🏢 Филиалы и Сотрудники</button>
+    </div>
+
+    <!-- Analytics -->
+    <div id="atab-analytics">
+        <div class="grid grid-4" style="margin-bottom:24px;">
+            <div class="kpi-card kpi-blue">
+                <div class="kpi-icon">💎</div>
+                <div class="stat-label" data-i18n="kpiArpu">ARPU (Средний доход)</div>
+                <div class="stat-value" id="aArpu">0 ₸</div>
+            </div>
+            <div class="kpi-card kpi-green">
+                <div class="kpi-icon">💰</div>
+                <div class="stat-label" data-i18n="kpiRevenue">Общая выручка</div>
+                <div class="stat-value" id="aRevenue">0 ₸</div>
+            </div>
+            <div class="kpi-card kpi-purple">
+                <div class="kpi-icon">👥</div>
+                <div class="stat-label" data-i18n="kpiUsers">Всего абонентов</div>
+                <div class="stat-value" id="aUsers">0</div>
+            </div>
+            <div class="kpi-card kpi-amber">
+                <div class="kpi-icon">📡</div>
+                <div class="stat-label" data-i18n="kpiSims">Активных SIM 5G</div>
+                <div class="stat-value" id="aSims">0</div>
+            </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-bottom:20px;">
+            <div class="card">
+                <h3 data-i18n="chartTotalRev">📈 Динамика общей выручки (₸)</h3>
+                <div class="chart-box"><canvas id="totalRevChart"></canvas></div>
+            </div>
+            <div class="card">
+                <h3 data-i18n="chartTariffRev">💳 Выручка по каждому тарифу (₸)</h3>
+                <div class="chart-box"><canvas id="tariffRevChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-bottom:20px;">
+            <div class="card">
+                <h3 data-i18n="chartVip">👑 Топ VIP-клиентов (Баланс + Оплаты)</h3>
+                <div class="chart-box"><canvas id="vipChart"></canvas></div>
+            </div>
+            <div class="card">
+                <h3 data-i18n="chartCity5g">🌍 Скорость 5G (Мбит/с) и покрытие (%) по городам</h3>
+                <div class="chart-box"><canvas id="citySpeedChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="grid grid-3">
+            <div class="card">
+                <h3 data-i18n="chartPopTariffs">🎯 Популярные тарифы</h3>
+                <div class="chart-box"><canvas id="tariffsChart"></canvas></div>
+            </div>
+            <div class="card">
+                <h3 data-i18n="chartTopGb">🚀 Топ по трафику (ГБ)</h3>
+                <div class="chart-box"><canvas id="internetChart"></canvas></div>
+            </div>
+            <div class="card">
+                <h3 data-i18n="chartMethods">🏦 Способы оплаты</h3>
+                <div class="chart-box"><canvas id="methodChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clients Section with Tariff Filter -->
+    <div id="atab-subscribers" class="hidden">
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:12px;">
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <h3 style="margin:0;" data-i18n="allClientsTitle">👥 Полная база клиентов</h3>
+                    <span id="subCountBadge" class="count-pill">0</span>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                    <select id="subTariffSelect" style="width:auto; min-width:190px; margin:0;" onchange="selectTariffFilter(this.value)"></select>
+                    <select id="subStatusSelect" style="width:auto; min-width:140px; margin:0;" onchange="filterSubscribers()">
+                        <option value="ALL" data-i18n="allStatuses">Все статусы SIM</option>
+                        <option value="ACTIVE">ACTIVE</option>
+                        <option value="BLOCKED">BLOCKED</option>
+                    </select>
+                    <input type="text" id="subSearch" placeholder="Поиск по ФИО, ИИН или номеру..." style="width:240px; margin:0;" oninput="filterSubscribers()">
+                </div>
+            </div>
+
+            <div id="tariffFilterPills" class="filter-pills"></div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-i18n="thName">ФИО / Email</th>
+                            <th data-i18n="thPhone">Номер / ИИН</th>
+                            <th data-i18n="thTariff">Тариф</th>
+                            <th data-i18n="thBalance">Баланс</th>
+                            <th data-i18n="thStatus">SIM</th>
+                            <th data-i18n="thAction">Профиль</th>
+                        </tr>
+                    </thead>
+                    <tbody id="aSubsBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Separate Complaints Section -->
+    <div id="atab-complaints" class="hidden">
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:12px;">
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <h3 style="margin:0;" data-i18n="complaintsTitle">💬 Обращения и жалобы клиентов</h3>
+                    <span id="compCountBadge" class="count-pill">0</span>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                    <select id="compStatusFilter" style="width:auto; min-width:160px; margin:0;" onchange="filterComplaints()">
+                        <option value="ALL" data-i18n="allComplaintsOpt">Все жалобы</option>
+                        <option value="OPEN">OPEN</option>
+                        <option value="RESOLVED">RESOLVED</option>
+                    </select>
+                    <input type="text" id="compSearch" placeholder="Поиск по клиенту или теме..." style="width:240px; margin:0;" oninput="filterComplaints()">
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th data-i18n="thClient">Абонент</th><th data-i18n="thSubject">Тема</th><th data-i18n="thStatus">Статус</th><th data-i18n="thAction">Действие</th></tr></thead>
+                    <tbody id="aComplaintsBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Operations -->
+    <div id="atab-operations" class="hidden">
+        <div class="grid grid-2">
+            <div class="card">
+                <h3 data-i18n="regSimTitle">📱 Регистрация новой SIM-карты</h3>
+                <input type="text" id="regName" placeholder="ФИО абонента">
+                <input type="text" id="regIin" placeholder="ИИН (12 цифр)">
+                <input type="email" id="regEmail" placeholder="Email">
+                <input type="text" id="regPhone" placeholder="Номер (+7 707 ...)">
+                <select id="regTariff"></select>
+                <button class="btn btn-primary btn-full" onclick="registerSim()" data-i18n="issueSimBtn">Выпустить и активировать SIM</button>
+            </div>
+            <div class="card">
+                <h3 data-i18n="monthlyBillingTitle">🧾 Ежемесячный биллинг</h3>
+                <p style="color:var(--muted); margin-bottom:20px; font-size:14px;" data-i18n="monthlyBillingDesc">
+                    Формирование ежемесячных счетов (invoices) для всех активных абонентов по их текущему тарифу.
+                </p>
+                <button class="btn btn-success btn-full" onclick="runBilling()" data-i18n="runBillingBtn">Запустить биллинг за текущий месяц</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Company -->
+    <div id="atab-company" class="hidden">
+        <div class="grid grid-2">
+            <div class="card">
+                <h3 data-i18n="addEmpTitle">➕ Добавить сотрудника</h3>
+                <input type="text" id="empName" placeholder="ФИО сотрудника">
+                <input type="text" id="empPos" placeholder="Должность">
+                <input type="email" id="empEmail" placeholder="Email">
+                <select id="empBranch"></select>
+                <button class="btn btn-cyber btn-full" onclick="addEmployee()" data-i18n="addEmpBtn">Добавить сотрудника</button>
+            </div>
+            <div class="card">
+                <h3 data-i18n="empListTitle">🏢 Сотрудники филиалов</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th data-i18n="thName">ФИО</th><th data-i18n="thPos">Должность</th><th data-i18n="thBranch">Филиал</th></tr></thead>
+                        <tbody id="aEmployeesBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="authModal" class="modal-bg hidden" onclick="if(event.target===this) closeAuthModal()">
+    <div class="modal-card">
+        <div class="brand" style="text-align:center; margin-bottom:18px;">QazTel 5G</div>
+        <div class="tabs" style="justify-content:center; margin-bottom:18px;">
+            <button id="authTabLogin" class="tab-btn active" onclick="switchAuthMode('login')" data-i18n="loginTab">Вход</button>
+            <button id="authTabReg" class="tab-btn" onclick="switchAuthMode('register')" data-i18n="regTab">Регистрация</button>
+        </div>
+
+        <div id="loginForm">
+            <input type="text" id="loginEmail" placeholder="Логин или Email">
+            <input type="password" id="loginPass" placeholder="Пароль">
+            <button class="btn btn-primary btn-full" onclick="login()" data-i18n="loginSubmitBtn">Войти в систему</button>
+        </div>
+
+        <div id="registerForm" class="hidden">
+            <input type="text" id="rFullName" placeholder="ФИО">
+            <input type="text" id="rIin" placeholder="ИИН (12 цифр)">
+            <input type="email" id="rEmail" placeholder="Email">
+            <input type="password" id="rPass" placeholder="Пароль">
+            <input type="text" id="rPhone" placeholder="Желаемый номер (+7 707 ...)">
+            <select id="rTariff"></select>
+            <button class="btn btn-cyber btn-full" onclick="registerUser()" data-i18n="regSubmitBtn">Зарегистрироваться</button>
+        </div>
+    </div>
+</div>
+
+<!-- MY PROFILE MODAL -->
+<div id="profileModal" class="modal-bg hidden" onclick="if(event.target===this) closeProfileModal()">
+    <div class="modal-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <h3 style="margin:0;" data-i18n="profileModalTitle">👤 Мой профиль</h3>
+            <span id="pmRoleBadge" class="badge badge-blue">USER</span>
+        </div>
+
+        <div id="pmExtraInfo" style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:14px; font-size:13px;">
+            <div><b data-i18n="phoneLabel">Номер:</b> <span id="pmPhone">—</span></div>
+            <div style="margin-top:4px;"><b data-i18n="balanceLabel">Баланс:</b> <span id="pmBalance">0 ₸</span></div>
+        </div>
+
+        <label class="stat-label" data-i18n="thName">ФИО</label>
+        <input type="text" id="pmName">
+        <label class="stat-label">Email</label>
+        <input type="email" id="pmEmail">
+        <label class="stat-label">ИИН</label>
+        <input type="text" id="pmIin" disabled>
+        <label class="stat-label" data-i18n="newPassLabel">Новый пароль (если хотите изменить)</label>
+        <input type="password" id="pmPass" placeholder="••••••">
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+            <button class="btn btn-primary" style="flex:1;" onclick="saveProfile()" data-i18n="saveBtn">Сохранить</button>
+            <button class="btn btn-cyber" onclick="closeProfileModal(); goToDashboard();" data-i18n="toCabinetBtn">В кабинет</button>
+        </div>
+        <button class="btn btn-danger btn-full" style="margin-top:10px;" onclick="logout()" data-i18n="logoutBtn">Выйти из аккаунта</button>
+    </div>
+</div>
+
+<!-- CLIENT FULL DOSSIER MODAL (FOR ADMIN) -->
+<div id="clientModal" class="modal-bg hidden" onclick="if(event.target===this) closeClientModal()">
+    <div class="modal-card modal-lg">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+            <h3 style="margin:0;" id="cmTitle">Профиль клиента</h3>
+            <button class="btn btn-outline btn-sm" onclick="closeClientModal()">✕</button>
+        </div>
+        <div id="cmBody">Загрузка...</div>
+    </div>
+</div>
+
+<!-- TOPUP MODAL -->
+<div id="topupModal" class="modal-bg hidden" onclick="if(event.target===this) closeTopupModal()">
+    <div class="modal-card">
+        <h3 style="margin-bottom:14px;" data-i18n="topupTitle">Пополнение баланса</h3>
+        <input type="number" id="topupAmount" placeholder="Сумма в тенге" value="5000">
+        <select id="topupMethod">
+            <option value="Kaspi QR">Kaspi QR</option>
+            <option value="Apple Pay">Apple Pay</option>
+            <option value="Банковская карта">Банковская карта</option>
+        </select>
+        <button class="btn btn-success btn-full" onclick="submitTopup()" data-i18n="topupBtn">+ Пополнить</button>
+    </div>
+</div>
+
+<script>
+    /* ===== INTERACTIVE 5G NETWORK PARTICLES (THEME 4) ===== */
+    (function initNetworkCanvas() {
+        const canvas = document.getElementById('networkCanvas');
+        const ctx = canvas.getContext('2d');
+        let w = canvas.width = window.innerWidth;
+        let h = canvas.height = window.innerHeight;
+        const mouse = { x: -9999, y: -9999 };
+        const count = Math.min(75, Math.floor((w * h) / 19000));
+        const nodes = [];
+
+        for (let i = 0; i < count; i++) {
+            nodes.push({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                vx: (Math.random() - 0.5) * 0.55,
+                vy: (Math.random() - 0.5) * 0.55,
+                r: Math.random() * 2 + 1.4
+            });
+        }
+
+        window.addEventListener('resize', () => {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        });
+        window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+        window.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
+
+        function animate() {
+            ctx.clearRect(0, 0, w, h);
+            const isNeon = document.documentElement.getAttribute('data-theme') === 'neon';
+            const dotColor = isNeon ? 'rgba(56, 189, 248, 0.75)' : 'rgba(37, 99, 235, 0.45)';
+            const lineBase = isNeon ? '34, 211, 238' : '37, 99, 235';
+
+            for (let i = 0; i < nodes.length; i++) {
+                const n = nodes[i];
+                n.x += n.vx;
+                n.y += n.vy;
+                if (n.x < 0 || n.x > w) n.vx *= -1;
+                if (n.y < 0 || n.y > h) n.vy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+                ctx.fillStyle = dotColor;
+                ctx.fill();
+
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const m = nodes[j];
+                    const dx = n.x - m.x, dy = n.y - m.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 135) {
+                        ctx.beginPath();
+                        ctx.moveTo(n.x, n.y);
+                        ctx.lineTo(m.x, m.y);
+                        ctx.strokeStyle = `rgba(${lineBase}, ${(1 - dist / 135) * (isNeon ? 0.28 : 0.16)})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+
+                const md = Math.hypot(n.x - mouse.x, n.y - mouse.y);
+                if (md < 175) {
+                    ctx.beginPath();
+                    ctx.moveTo(n.x, n.y);
+                    ctx.lineTo(mouse.x, mouse.y);
+                    ctx.strokeStyle = `rgba(${lineBase}, ${(1 - md / 175) * (isNeon ? 0.52 : 0.32)})`;
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+    })();
+
+    /* ===== APP LOGIC ===== */
+    let currentUser = null;
+    let currentLang = 'ru';
+    let allSubscribers = [];
+    let allComplaints = [];
+    let allTariffsList = [];
+    let selectedTariffFilter = 'ALL';
+    let charts = {};
+
+    const i18n = {
+        ru: {
+            cabinetBtn: 'Личный кабинет',
+            heroTitle: 'Связь 5G нового поколения в Казахстане',
+            heroDesc: 'Мгновенная смена тарифа, конструктор ГБ и минут, заказ eSIM за 2 минуты и честная поддержка 24/7.',
+            connectBtn: 'Подключиться / eSIM', buildTariffBtn: 'Собрать тариф', hotlineLabel: 'Круглосуточная поддержка',
+            callSupportBtn: 'Позвонить оператору', tariffsTitle: 'Тарифы QazTel 5G', constructorTitle: 'Конструктор тарифа',
+            internet5g: 'Интернет 5G', callsKz: 'Звонки по РК', totalMonth: 'Итого в месяц', orderBtn: 'Оформить',
+            numbersTitle: 'Подбор красивого номера', branchesTitle: 'Филиалы и офисы обслуживания',
+            tabOverview: 'Мой номер', tabTariffs: 'Тарифы и пакеты', tabBilling: 'Счета и история', tabSupport: 'Поддержка',
+            balanceLabel: 'Баланс', topupBtn: '+ Пополнить', callsSmsLabel: 'Звонки / SMS', currentTariffLabel: 'Текущий тариф',
+            simUsageTitle: 'Симулятор расхода (ГБ, Звонки, SMS)', spendGbBtn: 'Списать ГБ', callBtn: 'Позвонить', smsBtn: 'Отправить SMS',
+            simManageTitle: 'Управление SIM / eSIM', phoneLabel: 'Номер:', simStatusLabel: 'Статус SIM:', packagesTitle: 'Дополнительные пакеты',
+            invoicesTitle: 'Счета (Invoices)', tariffHistoryTitle: 'История смены тарифов', recentCallsTitle: 'Последние звонки',
+            newTicketTitle: 'Новое обращение в поддержку', sendTicketBtn: 'Отправить обращение', myTicketsTitle: 'Мои обращения',
+            adminBannerTitle: 'Центр управления QazTel 5G',
+            adminBannerSub: 'Мониторинг выручки, VIP-клиентов, покрытия 5G по городам РК и биллинга в реальном времени',
+            quickBillingBtn: '⚡ Запустить биллинг', refreshBtn: '🔄 Обновить',
+            atabAnalytics: '📊 BI-Аналитика', atabClients: '👥 Клиенты', atabComplaints: '💬 Жалобы клиентов', allTariffsOpt: 'Все тарифы', vipOnlyOpt: '👑 VIP клиенты', allStatuses: 'Все статусы SIM', allComplaintsOpt: 'Все жалобы', atabOps: '📱 SIM и Биллинг', atabCompany: '🏢 Филиалы и Сотрудники',
+            kpiArpu: 'ARPU (Средний доход)', kpiRevenue: 'Общая выручка', kpiUsers: 'Всего абонентов', kpiSims: 'Активных SIM 5G',
+            chartTotalRev: '📈 Динамика общей выручки (₸)', chartTariffRev: '💳 Выручка по каждому тарифу (₸)',
+            chartVip: '👑 Топ VIP-клиентов (Баланс + Оплаты)', chartCity5g: '🌍 Скорость 5G (Мбит/с) и покрытие (%) по городам',
+            chartPopTariffs: '🎯 Популярные тарифы', chartTopGb: '🚀 Топ по трафику (ГБ)', chartMethods: '🏦 Способы оплаты',
+            allClientsTitle: '👥 Полная база клиентов', complaintsTitle: '💬 Обращения и жалобы клиентов',
+            thName: 'ФИО / Email', thPhone: 'Номер / ИИН', thTariff: 'Тариф', thBalance: 'Баланс', thStatus: 'Статус', thAction: 'Действие',
+            thClient: 'Абонент', thSubject: 'Тема', thPos: 'Должность', thBranch: 'Филиал',
+            regSimTitle: '📱 Регистрация новой SIM-карты', issueSimBtn: 'Выпустить и активировать SIM',
+            monthlyBillingTitle: '🧾 Ежемесячный биллинг', monthlyBillingDesc: 'Формирование счетов за текущий месяц для всех активных абонентов.',
+            runBillingBtn: 'Запустить биллинг за текущий месяц', addEmpTitle: '➕ Добавить сотрудника', addEmpBtn: 'Добавить сотрудника', empListTitle: '🏢 Сотрудники филиалов',
+            loginTab: 'Вход', regTab: 'Регистрация', loginSubmitBtn: 'Войти в систему', regSubmitBtn: 'Зарегистрироваться',
+            profileModalTitle: '👤 Мой профиль', newPassLabel: 'Новый пароль (если хотите изменить)', saveBtn: 'Сохранить', toCabinetBtn: 'В кабинет', logoutBtn: 'Выйти из аккаунта',
+            topupTitle: 'Пополнение баланса', viewBtn: 'Профиль', resolvedBtn: 'Решено', tariffConnected: 'Подключен', tariffNone: 'Не подключен'
+        },
+        kz: {
+            cabinetBtn: 'Жеке кабинет',
+            heroTitle: 'Қазақстандағы жаңа буын 5G байланысы',
+            heroDesc: 'Тарифті лезде ауыстыру, ГБ мен минут конструкторы, 2 минутта eSIM қосу және 24/7 қолдау.',
+            connectBtn: 'Қосылу / eSIM', buildTariffBtn: 'Тариф құрастыру', hotlineLabel: 'Тәулік бойы қолдау',
+            callSupportBtn: 'Операторға қоңырау шалу', tariffsTitle: 'QazTel 5G тарифтері', constructorTitle: 'Тариф конструкторы',
+            internet5g: '5G Интернет', callsKz: 'ҚР бойынша қоңырау', totalMonth: 'Айына барлығы', orderBtn: 'Рәсімдеу',
+            numbersTitle: 'Әдемі нөмір таңдау', branchesTitle: 'Филиалдар мен кеңселер',
+            tabOverview: 'Менің нөмірім', tabTariffs: 'Тарифтер мен пакеттер', tabBilling: 'Шоттар мен тарих', tabSupport: 'Қолдау',
+            balanceLabel: 'Теңгерім', topupBtn: '+ Толтыру', callsSmsLabel: 'Қоңырау / SMS', currentTariffLabel: 'Ағымдағы тариф',
+            simUsageTitle: 'Шығын симуляторы (ГБ, Қоңырау, SMS)', spendGbBtn: 'ГБ жұмсау', callBtn: 'Қоңырау шалу', smsBtn: 'SMS жіберу',
+            simManageTitle: 'SIM / eSIM басқару', phoneLabel: 'Нөмір:', simStatusLabel: 'SIM мәртебесі:', packagesTitle: 'Қосымша пакеттер',
+            invoicesTitle: 'Шоттар (Invoices)', tariffHistoryTitle: 'Тариф ауыстыру тарихы', recentCallsTitle: 'Соңғы қоңыраулар',
+            newTicketTitle: 'Қолдау қызметіне өтініш', sendTicketBtn: 'Өтініш жіберу', myTicketsTitle: 'Менің өтініштерім',
+            adminBannerTitle: 'QazTel 5G Басқару орталығы',
+            adminBannerSub: 'Табыс, VIP-клиенттер, ҚР қалаларындағы 5G жылдамдығы мен биллингті нақты уақытта бақылау',
+            quickBillingBtn: '⚡ Биллингті іске қосу', refreshBtn: '🔄 Жаңарту',
+            atabAnalytics: '📊 BI-Аналитика', atabClients: '👥 Клиенттер', atabComplaints: '💬 Шағымдар', allTariffsOpt: 'Барлық тарифтер', vipOnlyOpt: '👑 VIP клиенттер', allStatuses: 'Барлық SIM мәртебесі', allComplaintsOpt: 'Барлық шағымдар', atabOps: '📱 SIM және Биллинг', atabCompany: '🏢 Филиалдар мен Қызметкерлер',
+            kpiArpu: 'ARPU (Орташа табыс)', kpiRevenue: 'Жалпы табыс', kpiUsers: 'Барлық абоненттер', kpiSims: 'Белсенді SIM 5G',
+            chartTotalRev: '📈 Жалпы табыс динамикасы (₸)', chartTariffRev: '💳 Әр тариф бойынша табыс (₸)',
+            chartVip: '👑 VIP-клиенттер рейтингі (Теңгерім + Төлем)', chartCity5g: '🌍 Қалалардағы 5G жылдамдығы (Мбит/с) және қамту (%)',
+            chartPopTariffs: '🎯 Танымал тарифтер', chartTopGb: '🚀 Трафик көшбасшылары (ГБ)', chartMethods: '🏦 Төлем әдістері',
+            allClientsTitle: '👥 Клиенттердің толық базасы', complaintsTitle: '💬 Клиенттердің шағымдары',
+            thName: 'Аты-жөні / Email', thPhone: 'Нөмір / ЖСН', thTariff: 'Тариф', thBalance: 'Теңгерім', thStatus: 'Мәртебе', thAction: 'Әрекет',
+            thClient: 'Абонент', thSubject: 'Тақырып', thPos: 'Лауазымы', thBranch: 'Филиал',
+            regSimTitle: '📱 Жаңа SIM-карта тіркеу', issueSimBtn: 'SIM шығару және белсендіру',
+            monthlyBillingTitle: '🧾 Айлық биллинг', monthlyBillingDesc: 'Барлық белсенді абоненттерге ағымдағы айға шот қалыптастыру.',
+            runBillingBtn: 'Айлық биллингті бастау', addEmpTitle: '➕ Қызметкер қосу', addEmpBtn: 'Қызметкер қосу', empListTitle: '🏢 Филиал қызметкерлері',
+            loginTab: 'Кіру', regTab: 'Тіркелу', loginSubmitBtn: 'Жүйеге кіру', regSubmitBtn: 'Тіркелу',
+            profileModalTitle: '👤 Менің профилім', newPassLabel: 'Жаңа құпия сөз (өзгерту үшін)', saveBtn: 'Сақтау', toCabinetBtn: 'Кабинетке', logoutBtn: 'Аккаунттан шығу',
+            topupTitle: 'Теңгерімді толтыру', viewBtn: 'Профиль', resolvedBtn: 'Шешілді', tariffConnected: 'Қосылған', tariffNone: 'Қосылмаған'
+        },
+        en: {
+            cabinetBtn: 'My Account',
+            heroTitle: 'Next-Gen 5G Telecom in Kazakhstan',
+            heroDesc: 'Instant tariff switch, custom GB & minutes builder, 2-minute eSIM activation and 24/7 support.',
+            connectBtn: 'Join / Get eSIM', buildTariffBtn: 'Build Tariff', hotlineLabel: '24/7 Support Hotline',
+            callSupportBtn: 'Call Support', tariffsTitle: 'QazTel 5G Plans', constructorTitle: 'Tariff Builder',
+            internet5g: '5G Internet', callsKz: 'Calls across KZ', totalMonth: 'Monthly Total', orderBtn: 'Order Now',
+            numbersTitle: 'Choose a VIP Number', branchesTitle: 'Branches & Service Offices',
+            tabOverview: 'My Number', tabTariffs: 'Tariffs & Add-ons', tabBilling: 'Billing & History', tabSupport: 'Support',
+            balanceLabel: 'Balance', topupBtn: '+ Top Up', callsSmsLabel: 'Calls / SMS', currentTariffLabel: 'Current Plan',
+            simUsageTitle: 'Usage Simulator (GB, Calls, SMS)', spendGbBtn: 'Use GB', callBtn: 'Make Call', smsBtn: 'Send SMS',
+            simManageTitle: 'SIM / eSIM Control', phoneLabel: 'Number:', simStatusLabel: 'SIM Status:', packagesTitle: 'Add-on Packages',
+            invoicesTitle: 'Invoices', tariffHistoryTitle: 'Tariff History', recentCallsTitle: 'Recent Calls',
+            newTicketTitle: 'New Support Ticket', sendTicketBtn: 'Submit Ticket', myTicketsTitle: 'My Tickets',
+            adminBannerTitle: 'QazTel 5G Command Center',
+            adminBannerSub: 'Real-time revenue monitoring, VIP clients, 5G city speeds & coverage across Kazakhstan',
+            quickBillingBtn: '⚡ Run Billing', refreshBtn: '🔄 Refresh',
+            atabAnalytics: '📊 BI Analytics', atabClients: '👥 Clients', atabComplaints: '💬 Client Complaints', allTariffsOpt: 'All Tariffs', vipOnlyOpt: '👑 VIP Clients', allStatuses: 'All SIM Statuses', allComplaintsOpt: 'All Tickets', atabOps: '📱 SIM & Billing', atabCompany: '🏢 Branches & Staff',
+            kpiArpu: 'ARPU (Avg Revenue)', kpiRevenue: 'Total Revenue', kpiUsers: 'Total Subscribers', kpiSims: 'Active 5G SIMs',
+            chartTotalRev: '📈 Total Revenue Trend (₸)', chartTariffRev: '💳 Revenue by Tariff (₸)',
+            chartVip: '👑 Top VIP Clients (Balance + Paid)', chartCity5g: '🌍 5G Speed (Mbps) & Coverage (%) by City',
+            chartPopTariffs: '🎯 Popular Tariffs', chartTopGb: '🚀 Top Data Users (GB)', chartMethods: '🏦 Payment Methods',
+            allClientsTitle: '👥 Complete Client Directory', complaintsTitle: '💬 Client Support Tickets',
+            thName: 'Full Name / Email', thPhone: 'Phone / IIN', thTariff: 'Tariff', thBalance: 'Balance', thStatus: 'Status', thAction: 'Action',
+            thClient: 'Subscriber', thSubject: 'Subject', thPos: 'Position', thBranch: 'Branch',
+            regSimTitle: '📱 Register New SIM Card', issueSimBtn: 'Issue & Activate SIM',
+            monthlyBillingTitle: '🧾 Monthly Billing', monthlyBillingDesc: 'Generate monthly invoices for all active subscribers.',
+            runBillingBtn: 'Run Monthly Billing', addEmpTitle: '➕ Add Employee', addEmpBtn: 'Add Employee', empListTitle: '🏢 Branch Employees',
+            loginTab: 'Sign In', regTab: 'Sign Up', loginSubmitBtn: 'Sign In', regSubmitBtn: 'Create Account',
+            profileModalTitle: '👤 My Profile', newPassLabel: 'New Password (optional)', saveBtn: 'Save Changes', toCabinetBtn: 'Dashboard', logoutBtn: 'Sign Out',
+            topupTitle: 'Top Up Balance', viewBtn: 'Profile', resolvedBtn: 'Resolve', tariffConnected: 'Active', tariffNone: 'No Plan'
+        }
+    };
+
+    const beautifulNumbers = [
+        { num: '+7 707 777 01 01', tag: 'VIP' },
+        { num: '+7 707 555 20 20', tag: 'GOLD' },
+        { num: '+7 701 888 05 05', tag: 'GOLD' },
+        { num: '+7 777 497 35 00', tag: 'SILVER' },
+        { num: '+7 705 123 45 67', tag: 'SILVER' },
+        { num: '+7 707 900 10 10', tag: 'VIP' }
+    ];
+
+    function t(key) { return (i18n[currentLang] && i18n[currentLang][key]) || key; }
+
+    function setLang(lang, btn) {
+        currentLang = lang;
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (i18n[lang][key]) el.textContent = i18n[lang][key];
+        });
+        if (allTariffsList.length > 0) renderTariffFilterControls();
+        if (allSubscribers.length > 0) filterSubscribers();
+        if (allComplaints.length > 0) filterComplaints();
+    }
+
+    function toggleTheme() {
+        const html = document.documentElement;
+        const isNeon = html.getAttribute('data-theme') === 'neon';
+        html.setAttribute('data-theme', isNeon ? 'light' : 'neon');
+        document.getElementById('themeBtn').textContent = isNeon ? '🌙' : '☀️';
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg || 'Ошибка';
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 4000);
+    }
+
+    function calcCustomTariff() {
+        const gb = parseInt(document.getElementById('cGb').value);
+        const min = parseInt(document.getElementById('cMin').value);
+        document.getElementById('cGbVal').textContent = gb + ' ГБ';
+        document.getElementById('cMinVal').textContent = min + ' мин';
+        const price = 1990 + gb * 60 + min * 3;
+        document.getElementById('cPrice').textContent = price.toLocaleString() + ' ₸';
+    }
+
+    function renderBeautifulNumbers() {
+        const q = (document.getElementById('numFilter').value || '').trim();
+        const filtered = beautifulNumbers.filter(n => n.num.includes(q));
+        document.getElementById('beautifulNumbersList').innerHTML = filtered.map(n => `
+            <div style="border:1px solid var(--border); background:var(--surface-2); border-radius:12px; padding:12px; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <div style="font-weight:800; font-size:13px;">${n.num}</div>
+                    <span class="badge badge-blue">${n.tag}</span>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="pickNumber('${n.num}')">+</button>
+            </div>
+        `).join('');
+    }
+
+    function pickNumber(num) {
+        openAuthModal('register');
+        document.getElementById('rPhone').value = num;
+    }
+
+    async function loadStorefront() {
+        renderBeautifulNumbers();
+        calcCustomTariff();
+        try {
+            const data = await fetch('/api/public/info').then(r => r.json());
+            document.getElementById('publicTariffs').innerHTML = data.tariffs.map(tr => `
+                <div class="card">
+                    <h3>${tr.tariff_name}</h3>
+                    <div class="stat-value" style="font-size:24px; margin-bottom:10px;">${Number(tr.monthly_fee).toLocaleString()} ₸</div>
+                    <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">🌐 ${tr.internet_gb} ГБ • 📞 ${tr.voice_minutes} мин • 💬 ${tr.sms_count} SMS</p>
+                    <button class="btn btn-primary btn-full btn-sm" onclick="openAuthModal('register')">${t('orderBtn')}</button>
+                </div>
+            `).join('');
+
+            document.getElementById('rTariff').innerHTML = data.tariffs.map(tr =>
+                `<option value="${tr.tariff_id}">${tr.tariff_name} — ${Number(tr.monthly_fee).toLocaleString()} ₸</option>`
+            ).join('');
+
+            document.getElementById('publicBranches').innerHTML = data.branches.map(b => `
+                <div class="card">
+                    <h3>${b.branch_name}</h3>
+                    <p style="font-size:14px; color:var(--muted); margin-bottom:6px;">📍 ${b.city}, ${b.address}</p>
+                    <p style="font-size:14px; font-weight:700;">📞 ${b.phone}</p>
+                </div>
+            `).join('');
+        } catch (e) {}
+    }
+
+    function openAuthModal(mode) {
+        document.getElementById('authModal').classList.remove('hidden');
+        switchAuthMode(mode);
+    }
+    function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
+    function switchAuthMode(mode) {
+        document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
+        document.getElementById('registerForm').classList.toggle('hidden', mode !== 'register');
+        document.getElementById('authTabLogin').classList.toggle('active', mode === 'login');
+        document.getElementById('authTabReg').classList.toggle('active', mode === 'register');
+    }
+
+    async function openProfileModal() {
+        if (!currentUser) return openAuthModal('login');
+        const profile = await fetch(`/api/subscriber/${currentUser.subscriber_id}`).then(r => r.json());
+        const u = profile.user;
+        document.getElementById('pmRoleBadge').textContent = u.role;
+        document.getElementById('pmName').value = u.full_name;
+        document.getElementById('pmEmail').value = u.email;
+        document.getElementById('pmIin').value = u.iin;
+        document.getElementById('pmPass').value = '';
+        document.getElementById('pmPhone').textContent = u.phone_number || '—';
+        document.getElementById('pmBalance').textContent = Number(u.balance).toLocaleString() + ' ₸';
+        document.getElementById('pmExtraInfo').classList.toggle('hidden', u.role === 'ADMIN');
+        document.getElementById('profileModal').classList.remove('hidden');
+    }
+    function closeProfileModal() { document.getElementById('profileModal').classList.add('hidden'); }
+
+    function showStorefront() {
+        document.getElementById('storefrontView').classList.remove('hidden');
+        document.getElementById('userCabinet').classList.add('hidden');
+        document.getElementById('adminPanel').classList.add('hidden');
+    }
+
+    function goToDashboard() {
+        if (!currentUser) return openAuthModal('login');
+        document.getElementById('storefrontView').classList.add('hidden');
+        if (currentUser.role === 'ADMIN') {
+            document.getElementById('adminPanel').classList.remove('hidden');
+            document.getElementById('userCabinet').classList.add('hidden');
+            loadAdminData();
+        } else {
+            document.getElementById('userCabinet').classList.remove('hidden');
+            document.getElementById('adminPanel').classList.add('hidden');
+            loadUserData();
+        }
+    }
+
+    async function login() {
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPass').value;
+        const res = await fetch('/api/login', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({email, password})
+        }).then(r => r.json());
+        if (!res.success) return showToast(res.message);
+
+        currentUser = res;
+        closeAuthModal();
+        document.getElementById('topLoginBtn').classList.add('hidden');
+        const uBtn = document.getElementById('topUserBtn');
+        uBtn.textContent = '👤 ' + res.full_name;
+        uBtn.classList.remove('hidden');
+        goToDashboard();
+    }
+
+    async function registerUser() {
+        const body = {
+            fullName: document.getElementById('rFullName').value,
+            iin: document.getElementById('rIin').value,
+            email: document.getElementById('rEmail').value,
+            password: document.getElementById('rPass').value,
+            phoneNumber: document.getElementById('rPhone').value,
+            tariffId: parseInt(document.getElementById('rTariff').value)
+        };
+        if (!body.fullName || !body.iin || !body.email || !body.password) return showToast('Заполните обязательные поля');
+        const res = await fetch('/api/register', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+        }).then(r => r.json());
+        if (!res.success) return showToast(res.message);
+
+        showToast(res.message);
+        currentUser = res;
+        closeAuthModal();
+        document.getElementById('topLoginBtn').classList.add('hidden');
+        const uBtn = document.getElementById('topUserBtn');
+        uBtn.textContent = '👤 ' + res.full_name;
+        uBtn.classList.remove('hidden');
+        goToDashboard();
+    }
+
+    function logout() {
+        currentUser = null;
+        closeProfileModal();
+        document.getElementById('topLoginBtn').classList.remove('hidden');
+        document.getElementById('topUserBtn').classList.add('hidden');
+        showStorefront();
+        showToast('Вы вышли из аккаунта');
+    }
+
+    async function saveProfile() {
+        const res = await fetch('/api/profile/update', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                subscriberId: currentUser.subscriber_id,
+                fullName: document.getElementById('pmName').value,
+                email: document.getElementById('pmEmail').value,
+                password: document.getElementById('pmPass').value
+            })
+        }).then(r => r.json());
+        showToast(res.message);
+        if (res.success) {
+            currentUser.full_name = res.full_name;
+            document.getElementById('topUserBtn').textContent = '👤 ' + res.full_name;
+            closeProfileModal();
+        }
+    }
+
+    function switchUserTab(tab, btn) {
+        document.querySelectorAll('#userCabinet .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['overview', 'tariffs', 'billing', 'support'].forEach(tabId => {
+            document.getElementById('utab-' + tabId).classList.toggle('hidden', tabId !== tab);
+        });
+    }
+
+    function switchAdminTab(tab, btn) {
+        document.querySelectorAll('#adminPanel .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['analytics', 'subscribers', 'complaints', 'operations', 'company'].forEach(tabId => {
+            document.getElementById('atab-' + tabId).classList.toggle('hidden', tabId !== tab);
+        });
+    }
+
+    async function loadUserData() {
+        const [profile, tariffs, packages] = await Promise.all([
+            fetch(`/api/subscriber/${currentUser.subscriber_id}`).then(r => r.json()),
+            fetch('/api/tariffs').then(r => r.json()),
+            fetch('/api/packages').then(r => r.json())
+        ]);
+        const u = profile.user;
+        const sub = profile.subscription;
+
+        document.getElementById('uBalance').textContent = Number(u.balance).toLocaleString() + ' ₸';
+        document.getElementById('uPhone').textContent = u.phone_number || '—';
+        document.getElementById('uIccid').textContent = u.iccid || '—';
+        const simBadge = document.getElementById('uSimStatus');
+        simBadge.textContent = u.sim_status || 'INACTIVE';
+        simBadge.className = 'badge ' + (u.sim_status === 'ACTIVE' ? 'badge-green' : 'badge-red');
+        document.getElementById('toggleSimBtn').textContent = u.sim_status === 'ACTIVE' ? 'Заблокировать SIM' : 'Разблокировать SIM';
+
+        if (sub) {
+            document.getElementById('uGb').textContent = `${sub.remaining_gb} ГБ`;
+            document.getElementById('uMin').textContent = `${sub.remaining_minutes} мин`;
+            document.getElementById('uSmsLeft').textContent = `SMS: ${sub.remaining_sms}`;
+            document.getElementById('uTariffName').textContent = sub.tariff_name;
+            document.getElementById('uTariffFee').textContent = `${Number(sub.monthly_fee).toLocaleString()} ₸ / мес`;
+            document.getElementById('uGbBar').style.width = Math.min(100, (sub.remaining_gb / sub.max_gb) * 100) + '%';
+            document.getElementById('uMinBar').style.width = Math.min(100, (sub.remaining_minutes / sub.max_minutes) * 100) + '%';
+        }
+
+        document.getElementById('tariffsList').innerHTML = tariffs.map(tr => `
+            <div class="card">
+                <h3>${tr.tariff_name}</h3>
+                <div class="stat-value" style="font-size:22px; margin-bottom:10px;">${Number(tr.monthly_fee).toLocaleString()} ₸</div>
+                <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">🌐 ${tr.internet_gb} ГБ • 📞 ${tr.voice_minutes} мин • 💬 ${tr.sms_count} SMS</p>
+                <button class="btn btn-primary btn-full btn-sm" onclick="changeTariff(${tr.tariff_id})">Перейти</button>
+            </div>
+        `).join('');
+
+        document.getElementById('packagesList').innerHTML = packages.map(p => `
+            <div class="card">
+                <h3>${p.package_name}</h3>
+                <div style="font-size:20px; font-weight:800; margin-bottom:12px;">${Number(p.price).toLocaleString()} ₸</div>
+                <button class="btn btn-cyber btn-full btn-sm" onclick="buyPackage(${p.package_id})">Подключить</button>
+            </div>
+        `).join('');
+
+        document.getElementById('uInvoicesBody').innerHTML = profile.invoices.map(i => `
+            <tr>
+                <td>${i.billing_period}</td>
+                <td>${Number(i.amount).toLocaleString()} ₸</td>
+                <td><span class="badge ${i.status === 'PAID' ? 'badge-green' : 'badge-red'}">${i.status}</span></td>
+                <td>${i.status === 'UNPAID' ? `<button class="btn btn-success btn-sm" onclick="payInvoice(${i.invoice_id})">Оплатить</button>` : ''}</td>
+            </tr>
+        `).join('');
+
+        document.getElementById('uTariffHistoryBody').innerHTML = profile.tariffHistory.map(h => `
+            <tr><td>${new Date(h.changed_at).toLocaleDateString()}</td><td>${h.old_tariff || '—'}</td><td><b>${h.new_tariff}</b></td></tr>
+        `).join('') || '<tr><td colspan="3" style="color:var(--muted)">—</td></tr>';
+
+        document.getElementById('uCallsBody').innerHTML = profile.calls.map(c => `
+            <tr><td>${c.receiver_number}</td><td>${c.duration_minutes} мин</td><td>${new Date(c.call_time).toLocaleString()}</td></tr>
+        `).join('');
+
+        document.getElementById('uComplaintsBody').innerHTML = profile.complaints.map(c => `
+            <tr><td>${c.subject}</td><td><span class="badge badge-blue">${c.status}</span></td></tr>
+        `).join('');
+    }
+
+    function openTopupModal() { document.getElementById('topupModal').classList.remove('hidden'); }
+    function closeTopupModal() { document.getElementById('topupModal').classList.add('hidden'); }
+
+    async function submitTopup() {
+        const res = await fetch('/api/balance/topup', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                subscriberId: currentUser.subscriber_id,
+                amount: document.getElementById('topupAmount').value,
+                method: document.getElementById('topupMethod').value
+            })
+        }).then(r => r.json());
+        showToast(res.message); closeTopupModal(); loadUserData();
+    }
+
+    async function toggleSim(targetId) {
+        const id = targetId || currentUser.subscriber_id;
+        const res = await fetch('/api/sim/toggle', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({subscriberId: id})
+        }).then(r => r.json());
+        showToast(res.message);
+        if (targetId) {
+            openClientModal(targetId);
+            loadAdminData();
+        } else {
+            loadUserData();
+        }
+    }
+
+    async function changeTariff(tariffId) {
+        const res = await fetch('/api/tariff/change', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({subscriberId: currentUser.subscriber_id, tariffId})
+        }).then(r => r.json());
+        showToast(res.message); loadUserData();
+    }
+
+    async function buyPackage(packageId) {
+        const res = await fetch('/api/package/buy', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({subscriberId: currentUser.subscriber_id, packageId})
+        }).then(r => r.json());
+        showToast(res.message); loadUserData();
+    }
+
+    async function useInternet() {
+        const res = await fetch('/api/usage/internet', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({subscriberId: currentUser.subscriber_id, usedGb: parseFloat(document.getElementById('simGb').value)})
+        }).then(r => r.json());
+        showToast(res.message); loadUserData();
+    }
+
+    async function makeCall() {
+        const res = await fetch('/api/usage/call', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                subscriberId: currentUser.subscriber_id,
+                receiverNumber: document.getElementById('simReceiver').value,
+                minutes: parseInt(document.getElementById('simMin').value)
+            })
+        }).then(r => r.json());
+        showToast(res.message); loadUserData();
+    }
+
+    async function sendSms() {
+        const res = await fetch('/api/usage/sms', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({subscriberId: currentUser.subscriber_id, receiverNumber: document.getElementById('simSmsNum').value})
+        }).then(r => r.json());
+        showToast(res.message); loadUserData();
+    }
+
+    async function payInvoice(invoiceId) {
+        const res = await fetch('/api/invoice/pay', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({invoiceId, method: 'Kaspi QR'})
+        }).then(r => r.json());
+        showToast(res.message); loadUserData();
+    }
+
+    async function sendComplaint() {
+        const subject = document.getElementById('compSubject').value;
+        const description = document.getElementById('compDesc').value;
+        if (!subject || !description) return showToast('Заполните тему и описание');
+        const res = await fetch('/api/complaints', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({subscriberId: currentUser.subscriber_id, subject, description})
+        }).then(r => r.json());
+        showToast(res.message);
+        document.getElementById('compSubject').value = '';
+        document.getElementById('compDesc').value = '';
+        loadUserData();
+    }
+
+    async function loadAdminData() {
+        const [data, tariffs] = await Promise.all([
+            fetch('/api/admin/analytics').then(r => r.json()),
+            fetch('/api/tariffs').then(r => r.json())
+        ]);
+
+        const rev = Number(data.totalRevenue || 0);
+        document.getElementById('aArpu').textContent = Number(data.arpu).toLocaleString() + ' ₸';
+        document.getElementById('aRevenue').textContent = rev.toLocaleString() + ' ₸';
+        document.getElementById('aUsers').textContent = data.totalSubscribers;
+        document.getElementById('aSims').textContent = data.activeSims;
+
+        document.getElementById('regTariff').innerHTML = tariffs.map(tr => `<option value="${tr.tariff_id}">${tr.tariff_name} (${tr.monthly_fee} ₸)</option>`).join('');
+        document.getElementById('empBranch').innerHTML = data.branches.map(b => `<option value="${b.branch_id}">${b.branch_name} (${b.city})</option>`).join('');
+
+        allTariffsList = tariffs;
+        allSubscribers = data.subscribers;
+        allComplaints = data.complaints;
+        renderTariffFilterControls();
+        filterSubscribers();
+        filterComplaints();
+
+        document.getElementById('aEmployeesBody').innerHTML = data.employees.map(e => `
+            <tr><td><b>${e.full_name}</b></td><td>${e.position}</td><td>${e.branch_name || '—'}</td></tr>
+        `).join('');
+
+        const baseRev = rev > 0 ? rev : 25000;
+        renderCustomChart('totalRevChart', {
+            type: 'line',
+            data: {
+                labels: ['Июль', 'Авг', 'Сент', 'Окт', 'Нояб'],
+                datasets: [{
+                    label: 'Выручка (₸)',
+                    data: [Math.round(baseRev*0.58), Math.round(baseRev*0.67), Math.round(baseRev*0.79), Math.round(baseRev*0.91), baseRev],
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.16)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 5,
+                    pointBackgroundColor: '#10b981'
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        renderCustomChart('tariffRevChart', {
+            type: 'bar',
+            data: {
+                labels: data.revenueByTariff.map(x => x.tariff_name),
+                datasets: [{
+                    label: 'Выручка тарифа (₸)',
+                    data: data.revenueByTariff.map(x => x.tariff_revenue),
+                    backgroundColor: ['#2563eb', '#06b6d4', '#6366f1', '#10b981'],
+                    borderRadius: 10
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        renderCustomChart('vipChart', {
+            type: 'bar',
+            data: {
+                labels: data.vipClients.map(v => v.full_name),
+                datasets: [{
+                    label: 'VIP-индекс (₸)',
+                    data: data.vipClients.map(v => v.vip_score),
+                    backgroundColor: '#f59e0b',
+                    borderRadius: 10
+                }]
+            },
+            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
+        });
+
+        renderCustomChart('citySpeedChart', {
+            type: 'bar',
+            data: {
+                labels: ['Алматы', 'Астана', 'Шымкент', 'Караганда', 'Атырау', 'Актобе'],
+                datasets: [
+                    { label: 'Скорость 5G (Мбит/с)', data: [485, 460, 390, 340, 365, 310], backgroundColor: '#2563eb', borderRadius: 8 },
+                    { label: 'Покрытие сети (%)', data: [98, 97, 92, 88, 90, 85], backgroundColor: '#06b6d4', borderRadius: 8 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        renderCustomChart('tariffsChart', {
+            type: 'doughnut',
+            data: {
+                labels: data.popularTariffs.map(x => x.tariff_name),
+                datasets: [{ data: data.popularTariffs.map(x => x.users_count), backgroundColor: ['#2563eb', '#06b6d4', '#10b981', '#8b5cf6'] }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        renderCustomChart('internetChart', {
+            type: 'bar',
+            data: {
+                labels: data.topInternetUsers.map(u => u.full_name),
+                datasets: [{ label: 'ГБ', data: data.topInternetUsers.map(u => u.total_gb), backgroundColor: '#6366f1', borderRadius: 8 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        renderCustomChart('methodChart', {
+            type: 'pie',
+            data: {
+                labels: data.revenueByMethod.map(m => m.payment_method),
+                datasets: [{ data: data.revenueByMethod.map(m => m.total), backgroundColor: ['#10b981', '#3b82f6', '#f59e0b'] }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    }
+
+    function renderCustomChart(id, config) {
+        if (charts[id]) charts[id].destroy();
+        charts[id] = new Chart(document.getElementById(id), config);
+    }
+
+    function renderSubscribers(list) {
+        document.getElementById('aSubsBody').innerHTML = list.map(s => `
+            <tr>
+                <td>
+                    <b>${s.full_name}</b>
+                    <div style="font-size:12px; color:var(--muted);">${s.email}</div>
+                </td>
+                <td>
+                    <b>${s.phone_number || '—'}</b>
+                    <div style="font-size:12px; color:var(--muted);">ИИН: ${s.iin}</div>
+                </td>
+                <td>
+                    ${s.tariff_name
+                        ? `<span class="badge badge-blue">${s.tariff_name}</span><div style="font-size:11px; color:var(--success); margin-top:3px;">✔ ${t('tariffConnected')}</div>`
+                        : `<span class="badge badge-red">${t('tariffNone')}</span>`}
+                </td>
+                <td><b>${Number(s.balance).toLocaleString()} ₸</b></td>
+                <td><span class="badge ${s.status==='ACTIVE'?'badge-green':'badge-red'}">${s.status || '—'}</span></td>
+                <td><button class="btn btn-cyber btn-sm" onclick="openClientModal(${s.subscriber_id})">${t('viewBtn')}</button></td>
+            </tr>
+        `).join('');
+    }
+
+    function renderTariffFilterControls() {
+        const sel = document.getElementById('subTariffSelect');
+        if (sel) {
+            sel.innerHTML = `<option value="ALL">${t('allTariffsOpt')}</option>` +
+                `<option value="VIP">${t('vipOnlyOpt')}</option>` +
+                allTariffsList.map(tr => `<option value="${tr.tariff_name}">${tr.tariff_name}</option>`).join('') +
+                `<option value="NONE">${t('tariffNone')}</option>`;
+            sel.value = selectedTariffFilter;
+        }
+        const pillsWrap = document.getElementById('tariffFilterPills');
+        if (pillsWrap) {
+            const countAll = allSubscribers.length;
+            const countVip = allSubscribers.filter(s => (s.full_name || '').includes('(VIP)') || Number(s.balance) >= 50000).length;
+            let pillsHtml = `<button class="filter-pill ${selectedTariffFilter==='ALL'?'active':''}" onclick="selectTariffFilter('ALL')">${t('allTariffsOpt')} (${countAll})</button>`;
+            pillsHtml += `<button class="filter-pill ${selectedTariffFilter==='VIP'?'active':''}" onclick="selectTariffFilter('VIP')">${t('vipOnlyOpt')} (${countVip})</button>`;
+            allTariffsList.forEach(tr => {
+                const cnt = allSubscribers.filter(s => s.tariff_name === tr.tariff_name).length;
+                pillsHtml += `<button class="filter-pill ${selectedTariffFilter===tr.tariff_name?'active':''}" onclick="selectTariffFilter('${tr.tariff_name.replace(/'/g, "\\'")}')">${tr.tariff_name} (${cnt})</button>`;
+            });
+            pillsWrap.innerHTML = pillsHtml;
+        }
+    }
+
+    function selectTariffFilter(val) {
+        selectedTariffFilter = val;
+        const sel = document.getElementById('subTariffSelect');
+        if (sel) sel.value = val;
+        renderTariffFilterControls();
+        filterSubscribers();
+    }
+
+    function filterSubscribers() {
+        const q = (document.getElementById('subSearch').value || '').toLowerCase();
+        const statusFilter = document.getElementById('subStatusSelect') ? document.getElementById('subStatusSelect').value : 'ALL';
+        const filtered = allSubscribers.filter(s => {
+            const matchesSearch = !q ||
+                (s.full_name || '').toLowerCase().includes(q) ||
+                (s.phone_number || '').includes(q) ||
+                (s.iin || '').includes(q) ||
+                (s.email || '').toLowerCase().includes(q);
+            const matchesStatus = statusFilter === 'ALL' || s.status === statusFilter;
+            let matchesTariff = true;
+            if (selectedTariffFilter === 'VIP') {
+                matchesTariff = (s.full_name || '').includes('(VIP)') || Number(s.balance) >= 50000;
+            } else if (selectedTariffFilter === 'NONE') {
+                matchesTariff = !s.tariff_name;
+            } else if (selectedTariffFilter !== 'ALL') {
+                matchesTariff = s.tariff_name === selectedTariffFilter;
+            }
+            return matchesSearch && matchesStatus && matchesTariff;
+        });
+        const badge = document.getElementById('subCountBadge');
+        if (badge) badge.textContent = `${filtered.length} / ${allSubscribers.length}`;
+        renderSubscribers(filtered);
+    }
+
+    function filterComplaints() {
+        const q = (document.getElementById('compSearch')?.value || '').toLowerCase();
+        const st = document.getElementById('compStatusFilter')?.value || 'ALL';
+        const filtered = allComplaints.filter(c => {
+            const matchesSearch = !q ||
+                (c.full_name || '').toLowerCase().includes(q) ||
+                (c.subject || '').toLowerCase().includes(q) ||
+                (c.description || '').toLowerCase().includes(q);
+            const matchesStatus = st === 'ALL' || c.status === st;
+            return matchesSearch && matchesStatus;
+        });
+        const badge = document.getElementById('compCountBadge');
+        if (badge) badge.textContent = `${filtered.length} / ${allComplaints.length}`;
+        document.getElementById('aComplaintsBody').innerHTML = filtered.map(c => `
+            <tr>
+                <td><b>${c.full_name}</b></td>
+                <td><b>${c.subject}</b><div style="font-size:12px; color:var(--muted);">${c.description}</div></td>
+                <td><span class="badge ${c.status==='RESOLVED'?'badge-green':'badge-yellow'}">${c.status}</span></td>
+                <td>${c.status !== 'RESOLVED' ? `<button class="btn btn-success btn-sm" onclick="setComplaintStatus(${c.complaint_id}, 'RESOLVED')">${t('resolvedBtn')}</button>` : '<span style="color:var(--success); font-weight:700;">✔</span>'}</td>
+            </tr>
+        `).join('') || '<tr><td colspan="4" style="color:var(--muted); text-align:center;">Нет обращений</td></tr>';
+    }
+
+    async function openClientModal(subId) {
+        document.getElementById('clientModal').classList.remove('hidden');
+        document.getElementById('cmBody').innerHTML = 'Загрузка...';
+        const data = await fetch(`/api/subscriber/${subId}`).then(r => r.json());
+        const u = data.user;
+        const sub = data.subscription;
+
+        document.getElementById('cmTitle').textContent = `👤 ${u.full_name}`;
+        document.getElementById('cmBody').innerHTML = `
+            <div class="grid grid-2" style="margin-bottom:18px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+                <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:16px;">
+                    <div class="stat-label">Личные данные и SIM</div>
+                    <p style="margin-bottom:6px;"><b>Номер:</b> ${u.phone_number || 'Нет SIM'}</p>
+                    <p style="margin-bottom:6px;"><b>ICCID:</b> ${u.iccid || '—'}</p>
+                    <p style="margin-bottom:6px;"><b>ИИН:</b> ${u.iin}</p>
+                    <p style="margin-bottom:6px;"><b>Email:</b> ${u.email}</p>
+                    <p style="margin-bottom:10px;"><b>Статус SIM:</b> <span class="badge ${u.sim_status==='ACTIVE'?'badge-green':'badge-red'}">${u.sim_status || 'NONE'}</span></p>
+                    <button class="btn ${u.sim_status==='ACTIVE'?'btn-danger':'btn-success'} btn-sm" onclick="toggleSim(${u.subscriber_id})">
+                        ${u.sim_status==='ACTIVE' ? 'Заблокировать SIM' : 'Разблокировать SIM'}
+                    </button>
+                </div>
+                <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:16px;">
+                    <div class="stat-label">Тариф и баланс</div>
+                    <p style="margin-bottom:6px;"><b>Баланс:</b> <span style="font-size:18px; font-weight:800; color:var(--success);">${Number(u.balance).toLocaleString()} ₸</span></p>
+                    <p style="margin-bottom:6px;"><b>Тариф:</b> ${sub ? `<span class="badge badge-blue">${sub.tariff_name}</span> (${Number(sub.monthly_fee).toLocaleString()} ₸)` : '<span class="badge badge-red">Не подключен</span>'}</p>
+                    ${sub ? `
+                        <p style="margin-bottom:4px;"><b>Остаток ГБ:</b> ${sub.remaining_gb} / ${sub.max_gb} ГБ</p>
+                        <p style="margin-bottom:4px;"><b>Остаток минут:</b> ${sub.remaining_minutes} / ${sub.max_minutes} мин</p>
+                        <p><b>Остаток SMS:</b> ${sub.remaining_sms} / ${sub.max_sms}</p>
+                    ` : ''}
+                </div>
+            </div>
+
+            <h4 style="margin-bottom:8px;">Счета и платежи (${data.invoices.length})</h4>
+            <div class="table-wrap" style="margin-bottom:16px;">
+                <table>
+                    <thead><tr><th>Период</th><th>Сумма</th><th>Статус</th></tr></thead>
+                    <tbody>${data.invoices.map(i => `<tr><td>${i.billing_period}</td><td>${Number(i.amount).toLocaleString()} ₸</td><td><span class="badge ${i.status==='PAID'?'badge-green':'badge-red'}">${i.status}</span></td></tr>`).join('') || '<tr><td colspan="3">Нет счетов</td></tr>'}</tbody>
+                </table>
+            </div>
+
+            <h4 style="margin-bottom:8px;">Последние звонки (${data.calls.length})</h4>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Номер</th><th>Минут</th><th>Дата</th></tr></thead>
+                    <tbody>${data.calls.map(c => `<tr><td>${c.receiver_number}</td><td>${c.duration_minutes} мин</td><td>${new Date(c.call_time).toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="3">Звонков нет</td></tr>'}</tbody>
+                </table>
+            </div>
+        `;
+    }
+    function closeClientModal() { document.getElementById('clientModal').classList.add('hidden'); }
+
+    async function setComplaintStatus(complaintId, status) {
+        const res = await fetch('/api/admin/complaint/status', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({complaintId, status})
+        }).then(r => r.json());
+        showToast(res.message); loadAdminData();
+    }
+
+    async function addEmployee() {
+        const res = await fetch('/api/admin/employee/add', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                fullName: document.getElementById('empName').value,
+                position: document.getElementById('empPos').value,
+                email: document.getElementById('empEmail').value,
+                branchId: parseInt(document.getElementById('empBranch').value)
+            })
+        }).then(r => r.json());
+        showToast(res.message); loadAdminData();
+    }
+
+    async function registerSim() {
+        const res = await fetch('/api/admin/sim/register', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                fullName: document.getElementById('regName').value,
+                iin: document.getElementById('regIin').value,
+                email: document.getElementById('regEmail').value,
+                phoneNumber: document.getElementById('regPhone').value,
+                tariffId: parseInt(document.getElementById('regTariff').value)
+            })
+        }).then(r => r.json());
+        showToast(res.message); loadAdminData();
+    }
+
+    async function runBilling() {
+        const res = await fetch('/api/admin/billing/run', { method: 'POST' }).then(r => r.json());
+        showToast(res.message); loadAdminData();
+    }
+
+    loadStorefront();
+</script>
+</body>
+</html>
